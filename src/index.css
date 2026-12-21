@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-black font-sans text-neutral-300 antialiased;
+  }
+  /* Tilted, not-yet-revealed elements must never cause sideways scrolling on phones. */
+  html,
+  body,
+  main {
+    overflow-x: clip;
+  }
+  ::selection {
+    background: rgba(27, 23, 255, 0.55);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #7a78ff;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Silver gradient headings, matching the original Framer site. */
+  .text-silver {
+    background: linear-gradient(180deg, #ffffff 0%, #d4d4d4 45%, #8a8a8a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* room for descenders, which background-clip would otherwise cut off */
+    padding-bottom: 0.12em;
+  }
+  .card {
+    @apply rounded-2xl border border-white/10 bg-surface;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0));
+  }
+  .icon-tile {
+    @apply flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-surface-raised text-neutral-200;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.6);
+  }
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .prose-legal h2 {
+    @apply mb-3 mt-10 text-xl font-semibold text-white;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    @apply leading-relaxed text-neutral-400;
+  }
+  .prose-legal ul {
+    @apply my-3 list-disc space-y-1 pl-6;
+  }
+}
+
+/* Perspective grid floor from the original hero. */
+.grid-floor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  min-height: 420px;
+  transform: translateX(-50%) perspective(500px) rotateX(62deg);
+  transform-origin: bottom center;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 45% 85% at 50% 100%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 45% 85% at 50% 100%, #000 30%, transparent 75%);
+}
+
+.fade-up {
+  animation: fadeUp 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marquee {
+  animation: marquee 30s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Scroll reveal: fade, rise and un-blur as content enters the screen. */
+.reveal {
+  opacity: 0;
+  filter: blur(8px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-up {
+  transform: translateY(40px);
+}
+.reveal-tilt {
+  transform: perspective(1200px) translateY(60px) rotateX(18deg) scale(0.96);
+  transform-origin: center top;
+}
+.reveal.is-in {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* 3D tilt driven by scroll position (--p goes from 0 to 1). */
+.scroll-tilt {
+  --p: 0;
+  transform: rotateX(calc((1 - var(--p)) * 28deg)) scale(calc(0.88 + var(--p) * 0.12))
+    translateY(calc((1 - var(--p)) * 40px));
+  opacity: calc(0.35 + var(--p) * 0.65);
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+/* Soft glow blobs behind the hero, like the original's blurred shapes. */
+.hero-glow {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(900px, 120vw);
+  height: 420px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(27, 23, 255, 0.22), transparent 70%);
+  filter: blur(40px);
+  animation: glowPulse 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glowPulse {
+  50% {
+    opacity: 0.55;
+    transform: translate(-50%, -46%) scale(1.08);
+  }
+}
+
+/* Systems gallery ticker. */
+.ticker {
+  animation: marquee 45s linear infinite;
+}
+.ticker:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-in {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+  .scroll-tilt {
+    transform: none;
+    opacity: 1;
+  }
+  .hero-glow,
+  .ticker {
+    animation: none;
+  }
+}
